@@ -257,4 +257,11 @@ describe('class-at-point with one raster per year', () => {
       if (kpis.type === 'kpis') expect(kpis.items[0]).toMatchObject({ label: `Class · ${year}`, value: name })
     }
   })
+
+  it('shows nothing, and reads no file, when no year is selected', async () => {
+    const data = new FakeData({})
+    const ctx = { engine: new FakeEngine(), data, place: () => 'here' } as unknown as ExplorerContext
+    const inspector = classAtPoint(new Options({ asset: 'query/lulc_{year}.tif', title: 'Land cover at {place}', classes: [] }, 'inspect'))
+    expect(await inspector.inspect(ctx, { lng: 79.5, lat: 24.5 }, { overlayTitle: 'Land cover' })).toBeNull()
+  })
 })

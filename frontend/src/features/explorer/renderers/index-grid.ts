@@ -187,7 +187,8 @@ export class IndexGridRenderer extends BaseRenderer<Time> {
       },
     ]
     if (qc) {
-      // low-rainfall windows: SPI is statistically fragile where the normal 3-month total is small
+      // low-rainfall windows: a precipitation-based index is statistically fragile where the normal
+      // 3-month total is small (`qc`: per calendar month, the normal total, then a second check band)
       const cal = Number(months[m].slice(5)) - 1
       const normalMm = qc.bands[cal][cell.index] / 10
       const q0 = qc.bands[12 + cal][cell.index] / 10
@@ -195,7 +196,7 @@ export class IndexGridRenderer extends BaseRenderer<Time> {
         blocks.push({
           type: 'note',
           tone: 'empty',
-          text: `Low-rainfall season here (normal 3-month total ${normalMm.toFixed(0)} mm): SPI values in this window are statistically fragile.`,
+          text: `Low-rainfall season here (normal 3-month total ${normalMm.toFixed(0)} mm): ${short} values in this window are statistically fragile.`,
         })
       }
     }

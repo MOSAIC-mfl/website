@@ -87,7 +87,8 @@ of the same folder (IND-CH: SPEI-3, SPEI-12) names its own entries:
 ```
 
 **One click raster per year.** `class-at-point` reads `asset` with `{year}` replaced by the selected
-year (`asset: query/lulc_{year}.tif`), for yearly maps whose click rasters are separate files.
+year (`asset: query/lulc_{year}.tif`), for yearly maps whose click rasters are separate files. With no
+year selected the click shows nothing.
 
 **The selected year in a region-series click.** `region-series` shows the sum up to the selected
 year (`kpi_upto`) and the full record (`kpi_total`). `kpi_year: Detections in {year}` adds a box with
@@ -130,6 +131,11 @@ charts:
 `year-tiles` layer with some classes in full colour and the others grey and faint (IND-CH's own
 explorer does this for the cropping classes 9–11, by re-colouring the palette tiles in the browser).
 Until then the chapter shows the layer with all its classes.
+
+**Follow-up, not built: year labels of their own on the time bar.** A `year-tiles` overlay names its
+years by their keys (`2017`), also in the class-at-point box (`Class · 2017`), while IND-CH's land
+cover years are agricultural years (`2017–18`, July–June). Until a `year_labels` option exists the
+overlay's `hint` says it, and the story charts label them with `year_labels_path` (class-sum).
 
 **Possible later addition, not built: grid-of-counts layer type (monthly/yearly).** Counts per cell
 of the climate grid (IND-CH: active-fire detections, `climate/app/fires*.tif`, `fires_cells.bin`,

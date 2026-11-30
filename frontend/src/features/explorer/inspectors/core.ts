@@ -47,12 +47,15 @@ interface ClassDef {
 
 /**
  * class-at-point: the class of a categorical raster (one band per year, or a single band). `asset` may
- * name one file per year with `{year}` (query/lulc_{year}.tif).
+ * name one file per year with `{year}` (query/lulc_{year}.tif); with no year selected there is then no
+ * file to read and the click shows nothing.
  */
 export const classAtPoint: InspectorFactory = (o: Options): Inspector => ({
   async inspect(ctx, lngLat, vars) {
     const year = vars.year ?? o.optStr('year') ?? ''
-    const img = await ctx.data.raster(o.str('asset').replaceAll('{year}', year))
+    const asset = o.str('asset')
+    if (asset.includes('{year}') && !year) return null
+    const img = await ctx.data.raster(asset.replaceAll('{year}', year))
     const px = pixelAt(img, lngLat, o.optStr('crs'))
     const classes = (o.raw<ClassDef[]>('classes') ?? []) as ClassDef[]
     let value: number | null = null

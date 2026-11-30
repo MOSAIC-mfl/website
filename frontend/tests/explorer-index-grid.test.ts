@@ -33,11 +33,15 @@ const cells: Record<string, number[]> = {
   'grid/spei12_cells.bin': [-150, -160, -210],
 }
 
+/** low-rainfall check (`qc`): per calendar month a normal 3-month total (mm x 10), then a second band */
+const qcStack: GridStack = { width: 1, height: 1, bands: Array.from({ length: 24 }, (_, i) => [i < 12 ? 150 : 0]) }
+
 class GridFakeData extends FakeData {
   async bytes(path = ''): Promise<ArrayBuffer> {
     return new Int16Array(cells[path]).buffer
   }
-  async grid(): Promise<GridStack> {
+  async grid(path = ''): Promise<GridStack> {
+    if (path.endsWith('qc.tif')) return qcStack
     throw new Error('no stack needed')
   }
 }
@@ -112,6 +116,23 @@ describe('index-grid: several indices in one grid folder', () => {
     const items = kpis(out!.blocks)
     expect(items[0]).toMatchObject({ label: 'SPEI-12 · 2001-02', value: '-2.10', sub: 'extremely dry' })
     expect(items[1].value).toBe('-1.90')
+  })
+
+  it('names its own index in the low-rainfall note, not SPI', async () => {
+    const ctx = context()
+    const r = overlay({
+      stack: 'spei12.tif',
+      cells: 'spei12_cells.bin',
+      months: 'months_spei12',
+      basin_series: 'series/spei_region.json',
+      basin_path: ['spei12', 'monthly'],
+      short: 'SPEI-12',
+      qc: 'qc.tif',
+    })
+    expect(await r.available(ctx)).toBe(true)
+    const out = await r.inspect(ctx, { lng: 79.5, lat: 24.5 }, { time: r.initialTime(), variant: null })
+    const note = out!.blocks.find((b) => b.type === 'note')
+    expect(note).toMatchObject({ text: expect.stringContaining('SPEI-12 values in this window') })
   })
 
   it('is not available when app_meta.json has no entry for its months', async () => {
