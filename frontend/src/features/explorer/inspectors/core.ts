@@ -2,7 +2,7 @@
  * Core inspectors: what a click shows while an overlay is active, configured in the profile
  * (`inspect: {kind: ...}` on the overlay). Profile plugins can register more (profiles/<code>/).
  */
-import type { Block, Inspection } from '../domain/blocks'
+import type { Block, Inspection, Kpi } from '../domain/blocks'
 import { fillTemplate } from '../domain/legend'
 import { fmtInt } from '../domain/format'
 import { pointInPolygon } from '../domain/geo'
@@ -45,13 +45,16 @@ interface ClassDef {
   name: string
 }
 
-/** class-at-point: the class of a categorical raster (one band per year, or a single band). */
+/**
+ * class-at-point: the class of a categorical raster (one band per year, or a single band). `asset` may
+ * name one file per year with `{year}` (query/lulc_{year}.tif).
+ */
 export const classAtPoint: InspectorFactory = (o: Options): Inspector => ({
   async inspect(ctx, lngLat, vars) {
-    const img = await ctx.data.raster(o.str('asset'))
+    const year = vars.year ?? o.optStr('year') ?? ''
+    const img = await ctx.data.raster(o.str('asset').replaceAll('{year}', year))
     const px = pixelAt(img, lngLat, o.optStr('crs'))
     const classes = (o.raw<ClassDef[]>('classes') ?? []) as ClassDef[]
-    const year = vars.year ?? o.optStr('year') ?? ''
     let value: number | null = null
     if (px) {
       const years = o.bool('band_per_year') ? (vars.years ?? []) : []
@@ -121,7 +124,11 @@ export const annualSeries: InspectorFactory = (o: Options): Inspector => ({
 
 type Polygons = { features: { properties: Record<string, unknown>; geometry: Parameters<typeof pointInPolygon>[1] }[] }
 
-/** region-series: the series of the region under the click (sub-basins), else the whole area. */
+/**
+ * region-series: the series of the region under the click (sub-basins), else the whole area. Boxes:
+ * `kpi_year` (optional: the selected year's value, label with {year}), `kpi_upto` (the sum up to the
+ * selected year; left out with `hide_upto: true`), `kpi_total`, `kpi_extra`.
+ */
 export const regionSeries: InspectorFactory = (o: Options): Inspector => {
   let polygons: Promise<Polygons | null> | null = null
   const regionAt = async (ctx: ExplorerContext, lngLat: LngLat): Promise<string> => {
@@ -146,19 +153,21 @@ export const regionSeries: InspectorFactory = (o: Options): Inspector => {
       const unit = o.str('unit')
       const extra = o.sub('kpi_extra')
       const meta = o.strList('meta_fields').map((f) => String(doc[f] ?? '')).filter(Boolean).join(' · ')
+      const items: Kpi[] = []
+      if (o.has('kpi_year')) {
+        const v = yearly[year]
+        items.push({ label: fillTemplate(o.str('kpi_year'), { year }), value: v == null ? '—' : fmtInt(v), unit })
+      }
+      if (!o.bool('hide_upto')) items.push({ label: fillTemplate(o.str('kpi_upto'), { year }), value: fmtInt(upto), unit })
+      if (items[0]) items[0].lead = true
+      items.push({ label: o.str('kpi_total'), value: fmtInt(sum(values)), unit })
+      if (extra) items.push({ label: extra.str('label'), value: extra.str('value'), size: 16 })
       return {
         target: 'panel',
         title: fillTemplate(o.str('title'), { region }),
         hint: o.optStr('hint'),
         blocks: [
-          {
-            type: 'kpis',
-            items: [
-              { label: fillTemplate(o.str('kpi_upto'), { year }), value: fmtInt(upto), unit, lead: true },
-              { label: o.str('kpi_total'), value: fmtInt(sum(values)), unit },
-              ...(extra ? [{ label: extra.str('label'), value: extra.str('value'), size: 16 }] : []),
-            ],
-          },
+          { type: 'kpis', items },
           {
             type: 'chart',
             title: fillTemplate(o.str('chart_title'), { region }),

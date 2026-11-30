@@ -1,13 +1,17 @@
 /**
  * kind: index-grid - a monthly index on the climate grid (SPI-3): one slider over the months, the
  * latest months marked provisional, WMO classes in the click panel. Ported from climate.js.
+ *
+ * Several indices can share one grid folder (SPI-3, SPEI-3, SPEI-12): `months` names the entry of
+ * app_meta.json that dates this index's bands (default `months_spi3`), and `basin_path` the keys that
+ * lead to the area's monthly series inside `basin_series` (default `[monthly]`).
  */
 import type { Block, Inspection } from '../domain/blocks'
 import type { LngLat } from '../domain/format'
 import { rampLegend, tickAt, type LegendModel, type LegendTick } from '../domain/legend'
-import { classify, monthRange, type IndexClass } from '../domain/series'
+import { classify, monthRange, pick, type IndexClass } from '../domain/series'
 import { BaseRenderer } from './base'
-import { gridData, gridLayer, NODATA, type GridData, type GridMeta } from './grid'
+import { gridData, gridLayer, NODATA, type GridData, type GridMeta, type IndexMonths } from './grid'
 import type { ExplorerContext, OverlayView, TimeControl, TimeInput } from './types'
 
 interface Time {
@@ -25,8 +29,14 @@ export class IndexGridRenderer extends BaseRenderer<Time> {
     return gridData(ctx, this.o.str('grid'))
   }
 
+  /** the app_meta.json entry that dates the bands of this index */
+  private monthsMeta(): IndexMonths | undefined {
+    const key = this.o.optStr('months') ?? 'months_spi3'
+    return key.startsWith('months_') ? this.meta?.[key as `months_${string}`] : undefined
+  }
+
   private months(): string[] {
-    const m = this.meta?.months_spi3
+    const m = this.monthsMeta()
     return m ? monthRange(m.start, m.n) : []
   }
 
@@ -50,7 +60,7 @@ export class IndexGridRenderer extends BaseRenderer<Time> {
   async available(ctx: ExplorerContext): Promise<boolean> {
     try {
       this.meta = await this.grid(ctx).meta()
-      return !!this.meta.months_spi3
+      return !!this.monthsMeta()
     } catch {
       return false
     }
@@ -152,12 +162,14 @@ export class IndexGridRenderer extends BaseRenderer<Time> {
     const scale = this.o.num('scale', 1)
     const [series, basinDoc, qc] = await Promise.all([
       grid.cellSeries(this.o.str('cells'), cell.index, n),
-      ctx.data.json<{ monthly: Record<string, number | null> }>(this.o.str('basin_series')),
+      ctx.data.json<unknown>(this.o.str('basin_series')),
       this.o.has('qc') ? grid.stack(this.o.str('qc')) : Promise.resolve(null),
     ])
     if (series.every((x) => x === NODATA)) return null // a cell outside the profile's area (masked): nothing to show
     const val = (x: number) => (x === NODATA ? null : x * scale)
-    const basin = months.map((k) => basinDoc.monthly[k] ?? null)
+    const basinPath = this.o.has('basin_path') ? this.o.strList('basin_path') : ['monthly']
+    const basinMonthly = (pick(basinDoc, basinPath) ?? {}) as Record<string, number | null>
+    const basin = months.map((k) => basinMonthly[k] ?? null)
     const cur = val(series[m])
     const classes = (this.o.raw<IndexClass[]>('classes') ?? []) as IndexClass[]
     const prov = this.provisional(m)
