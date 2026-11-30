@@ -15,6 +15,12 @@ import type { ExplorerContext } from './types'
 export const NODATA = -32768
 export const WATER = 20 // land-mask value of open water
 
+/** the months a monthly index stack covers: band i is month start + i */
+export interface IndexMonths {
+  start: string
+  n: number
+}
+
 export interface GridMeta {
   width: number
   height: number
@@ -22,7 +28,9 @@ export interface GridMeta {
   scale: number
   normal: string
   months: { start: string } & Record<string, number | string>
-  months_spi3?: { start: string; n: number }
+  months_spi3?: IndexMonths
+  /** other monthly indices of the same folder (months_spei3, months_spei12, ...) */
+  [monthsOfIndex: `months_${string}`]: IndexMonths | undefined
   ranges: Record<string, [number, number]>
   years: Record<string, number[]>
   /** stored = real value x scales[variable] (newer pipelines; else stored x `scale` = real) */
