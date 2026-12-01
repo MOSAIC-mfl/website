@@ -30,6 +30,19 @@ function annotations(o: Options, keys: string[], values: number[], format: (v: n
 
 const chart = (title: string | undefined, spec: ChartSpec): Block => ({ type: 'chart', title, spec })
 
+/** `multiples: {title, ...}`: one small chart per unit (district, sub-basin) under the main chart. */
+const multiplesBlock = (m: Options, items: { title: string; total: string; spec: ChartSpec }[]): Block => ({
+  type: 'multiples',
+  title: m.str('title'),
+  items,
+})
+
+/** The profile's `note` under the charts, if it has one. */
+const noteBlocks = (o: Options): Block[] => (o.has('note') ? [{ type: 'note', text: o.str('note') }] : [])
+
+/** Axis labels of a small chart: the first and the last only. */
+const endLabels = (labels: string[]): string[] => labels.map((l, i) => (i === 0 || i === labels.length - 1 ? l : ''))
+
 const seasonalTotal: ChartBuilder = async (o, data) => {
   const doc = await data.json(o.str('series'))
   const monthly = pick(doc, o.strList('path')) as Record<string, number | null>
@@ -136,26 +149,27 @@ const annualBars: ChartBuilder = async (o, data) => {
     const top = Math.max(...names.flatMap((n) => Object.values(regions[n])))
     const md = m.num('decimals', 1)
     const show = new Set(m.strList('label_years'))
-    blocks.push({
-      type: 'multiples',
-      title: m.str('title'),
-      items: names.map((n) => ({
-        title: n,
-        total: `${Math.round(sum(Object.values(regions[n]))).toLocaleString('en-US')}${unit ? ` ${unit}` : ''}`,
-        spec: {
-          kind: 'bars',
-          options: {
-            labels: years.map((y) => (show.has(y) ? y : '')),
-            values: years.map((y) => regions[n][y]),
-            height: m.num('height', 78),
-            format: (v) => `${v.toFixed(md)}${unit ? ` ${unit}` : ''}`,
-            max: top,
-            tickFormat: (v) => String(v),
-            annotations: annotations(m, years, [], String),
+    blocks.push(
+      multiplesBlock(
+        m,
+        names.map((n) => ({
+          title: n,
+          total: `${Math.round(sum(Object.values(regions[n]))).toLocaleString('en-US')}${unit ? ` ${unit}` : ''}`,
+          spec: {
+            kind: 'bars',
+            options: {
+              labels: years.map((y) => (show.has(y) ? y : '')),
+              values: years.map((y) => regions[n][y]),
+              height: m.num('height', 78),
+              format: (v) => `${v.toFixed(md)}${unit ? ` ${unit}` : ''}`,
+              max: top,
+              tickFormat: (v) => String(v),
+              annotations: annotations(m, years, [], String),
+            },
           },
-        },
-      })),
-    })
+        })),
+      ),
+    )
   }
   return blocks
 }
@@ -200,15 +214,122 @@ const classBars: ChartBuilder = async (o, data) => {
       max: o.has('max') ? o.num('max') : null,
     },
   }
-  const blocks: Block[] = [chart(o.optStr('title'), spec)]
-  if (o.has('note')) blocks.push({ type: 'note', text: o.str('note') })
-  return blocks
+  return [chart(o.optStr('title'), spec), ...noteBlocks(o)]
+}
+
+/**
+ * class-sum: the area of chosen classes added up, per year, from a class-areas file shaped
+ * {unit: {year: {class: area}}} at `zones_path`. `classes` the codes to add, `zone` the unit of the main
+ * chart, `years_path` the year order (else the unit's keys), `year_labels_path` {year: label}.
+ * `first_year: {label}` shades the first year (a caution, not a highlight), `note` a note under the
+ * charts, `multiples: {title, names, height}` one small chart per unit on a shared scale.
+ */
+const classSum: ChartBuilder = async (o, data) => {
+  const doc = await data.json(o.str('series'))
+  const zones = (pick(doc, o.strList('zones_path')) ?? {}) as Record<string, Record<string, Record<string, number>>>
+  const codes = (o.raw<(string | number)[]>('classes') ?? []).map(String)
+  const zone = zones[o.str('zone')] ?? {}
+  const years = o.has('years_path') ? ((pick(doc, o.strList('years_path')) ?? []) as (string | number)[]).map(String) : Object.keys(zone).sort()
+  const labelOf = (o.has('year_labels_path') ? pick(doc, o.strList('year_labels_path')) : null) as Record<string, string> | null
+  const labels = years.map((y) => labelOf?.[y] ?? y)
+  const total = (z: Record<string, Record<string, number>>) => years.map((y) => sum(codes.map((c) => z[y]?.[c] ?? 0)))
+  const decimals = o.num('decimals', 0)
+  const unit = o.optStr('unit')
+  const format = (v: number) => `${v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${unit ? ` ${unit}` : ''}`
+  const first = o.sub('first_year')
+  const shade: Annotation[] = first && years.length ? [{ from: 0, to: 0, label: first.str('label') }] : []
+  const values = total(zone)
+  const blocks: Block[] = [
+    chart(o.optStr('title'), {
+      kind: 'bars',
+      options: { labels, values, format, height: o.num('height', 170), annotations: [...shade, ...annotations(o, years, values, format)] },
+    }),
+  ]
+  const m = o.sub('multiples')
+  if (m) {
+    const names = m.strList('names').filter((n) => zones[n])
+    const series = names.map((n) => total(zones[n]))
+    const top = Math.max(...series.flat())
+    blocks.push(
+      multiplesBlock(
+        m,
+        names.map((n, i) => ({
+          title: n,
+          total: format(series[i].at(-1) ?? 0),
+          spec: {
+            kind: 'bars',
+            options: { labels: endLabels(labels), values: series[i], height: m.num('height', 78), format, max: top, tickFormat: (v) => String(v) },
+          },
+        })),
+      ),
+    )
+  }
+  return [...blocks, ...noteBlocks(o)]
+}
+
+/**
+ * year-lines: lines whose values are lists matched to a list of years (`years_path`), with gaps where
+ * a value is null. `lines: [{name, path, colour}]` (paths may use `{zone}`), `zone` the unit of the main
+ * chart. `left_out: {path, year_field, where: {field: value | [values]}, label}` marks the years of the
+ * rows that match (`{zone}` in a where value; `label` a template over the row, e.g. `left out
+ * ({valid_share|scale:100|fixed:0} % valid)`). `min`, `max`, `decimals`, `height`, `note`, and
+ * `multiples: {title, names, height}` one small chart per unit on the same scale.
+ */
+const yearLines: ChartBuilder = async (o, data) => {
+  const doc = await data.json(o.str('series'))
+  const years = ((pick(doc, o.strList('years_path')) ?? []) as (string | number)[]).map(String)
+  const lines = o.list('lines')
+  const decimals = o.num('decimals', 2)
+  const format = (v: number) => v.toFixed(decimals)
+  const left = o.sub('left_out')
+  const rows = left ? ((pick(doc, left.strList('path')) ?? []) as Record<string, unknown>[]) : []
+  const where = left?.raw<Record<string, unknown>>('where') ?? {}
+  const marks = (zone: string): Annotation[] => {
+    if (!left) return []
+    const fits = (r: Record<string, unknown>) =>
+      Object.entries(where).every(([f, want]) =>
+        (Array.isArray(want) ? want : [want]).some((w) => String(w).replaceAll('{zone}', zone) === String(r[f])),
+      )
+    const seen = new Set<number>()
+    return rows.filter(fits).flatMap((r) => {
+      const at = years.indexOf(String(r[left.str('year_field')]))
+      if (at < 0 || seen.has(at)) return []
+      seen.add(at)
+      return [{ at, label: fillFields(left.str('label'), r), short: left.optStr('short') }]
+    })
+  }
+  const spec = (zone: string, height: number, small = false): ChartSpec => ({
+    kind: 'line',
+    legend: !small,
+    options: {
+      labels: small ? endLabels(years) : years.map((y, i) => (+y % 5 === 0 || i === 0 ? y : '')),
+      tipLabels: years,
+      series: lines.map((l) => ({
+        name: l.str('name'),
+        values: ((pick(doc, l.strList('path'), { zone }) ?? []) as (number | null)[]).slice(0, years.length),
+        colour: l.optStr('colour'),
+      })),
+      format,
+      height,
+      ...(o.has('min') ? { min: o.num('min') } : {}),
+      ...(o.has('max') ? { max: o.num('max') } : {}),
+      annotations: marks(zone),
+    },
+  })
+  const blocks: Block[] = [chart(o.optStr('title'), spec(o.str('zone'), o.num('height', 180)))]
+  const m = o.sub('multiples')
+  if (m) {
+    blocks.push(multiplesBlock(m, m.strList('names').map((n) => ({ title: n, total: '', spec: spec(n, m.num('height', 90), true) }))))
+  }
+  return [...blocks, ...noteBlocks(o)]
 }
 
 export const CORE_CHART_BUILDERS: Record<string, ChartBuilder> = {
   'class-bars': classBars,
+  'class-sum': classSum,
   'seasonal-total': seasonalTotal,
   'monthly-mean': monthlyMean,
   monthly,
   'annual-bars': annualBars,
+  'year-lines': yearLines,
 }

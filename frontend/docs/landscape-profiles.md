@@ -71,6 +71,78 @@ mosaic-standard `boundaries/` with the licence's short `credit` (from `legacy/sp
 in the attribution line. A classes legend shows its rows under headings when they carry `group`
 (mosaic-standard `docs/landscape-profiles.md`).
 
+**Several monthly indices in one grid folder.** An `index-grid` overlay dates its bands from
+`app_meta.json`'s `months_spi3` and reads the area mean at `monthly` in `basin_series`. Another index
+of the same folder (IND-CH: SPEI-3, SPEI-12) names its own entries:
+
+```yaml
+- id: spei12
+  kind: index-grid
+  grid: climate/app_mosaic/
+  stack: spei12.tif
+  cells: spei12_cells.bin
+  months: months_spei12             # the app_meta.json entry of this index (default months_spi3)
+  basin_series: series/spei_region.json
+  basin_path: [spei12, monthly]     # keys to the monthly series in that file (default [monthly])
+```
+
+**One click raster per year.** `class-at-point` reads `asset` with `{year}` replaced by the selected
+year (`asset: query/lulc_{year}.tif`), for yearly maps whose click rasters are separate files. With no
+year selected the click shows nothing.
+
+**The selected year in a region-series click.** `region-series` shows the sum up to the selected
+year (`kpi_upto`) and the full record (`kpi_total`). `kpi_year: Detections in {year}` adds a box with
+the selected year's value, and `hide_upto: true` leaves out the sum up to it (IND-CH active fires:
+counts, where a running total says little). Without the two options the boxes are as before
+(KEN-LVB forest loss).
+
+**Story charts from class areas and from year lists** (IND-CH, chapter "The winter crop"):
+
+```yaml
+charts:
+- builder: class-sum                 # chosen classes added up, per year, from {unit: {year: {class: km²}}}
+  series: series/landcover_areas.json
+  zones_path: [zones]
+  years_path: [years]                # year order (else the unit's keys)
+  year_labels_path: [year_labels]    # {year: "2017–18"}
+  classes: [9, 10, 11]
+  zone: landscape                    # the unit of the main chart
+  unit: km²
+  first_year: {label: First year}    # optional: shade the first year
+  multiples: {title: By district, names: [Jhansi, Damoh]}   # optional: one small chart per unit
+  note: Compare the first year with care.
+- builder: year-lines                # lines from value lists matched to a list of years; null = gap
+  series: series/story_rabi_ndvi.json
+  years_path: [years]
+  zone: landscape
+  lines:
+  - {name: Landsat 5 and 7, path: [zones, '{zone}', TM_ETM, mean_peak_ndvi]}
+  - {name: Landsat 8 and 9, path: [zones, '{zone}', OLI, mean_peak_ndvi], colour: '#c97d1b'}
+  left_out:                          # optional: mark the years of the matching rows
+    path: [dropped]
+    year_field: harvest_year
+    where: {zone: '{zone}', sensor: [TM_ETM, OLI]}
+    label: left out ({valid_share|scale:100|fixed:0} % valid)
+  min: 0.1
+  max: 0.9
+```
+
+**Follow-up, not built: class emphasis for yearly maps.** A story chapter that shows a classed
+`year-tiles` layer with some classes in full colour and the others grey and faint (IND-CH's own
+explorer does this for the cropping classes 9–11, by re-colouring the palette tiles in the browser).
+Until then the chapter shows the layer with all its classes.
+
+**Follow-up, not built: year labels of their own on the time bar.** A `year-tiles` overlay names its
+years by their keys (`2017`), also in the class-at-point box (`Class · 2017`), while IND-CH's land
+cover years are agricultural years (`2017–18`, July–June). Until a `year_labels` option exists the
+overlay's `hint` says it, and the story charts label them with `year_labels_path` (class-sum).
+
+**Possible later addition, not built: grid-of-counts layer type (monthly/yearly).** Counts per cell
+of the climate grid (IND-CH: active-fire detections, `climate/app/fires*.tif`, `fires_cells.bin`,
+`fires_meta.json`) drawn in fixed classes with a month/year switch, cells without a count left
+uncoloured, and a click with the cell's monthly series. Until then IND-CH shows yearly tiles
+(`year-tiles`, `tiles/fires_YYYY.pmtiles`) and the district's yearly counts on click (`region-series`).
+
 ## Adding things
 
 | To add | Where | Then |
