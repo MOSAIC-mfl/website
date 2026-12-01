@@ -11,7 +11,7 @@
  */
 
 /** GA4 measurement ID (public by design). Empty = analytics off: no banner, nothing loads. */
-export const GA_MEASUREMENT_ID = ''
+export const GA_MEASUREMENT_ID = 'G-2XWRQ1YQ7M'
 
 /** Bump with every privacy-notice version that changes cookies; visitors are asked again. */
 export const CONSENT_VERSION = '1.2'
