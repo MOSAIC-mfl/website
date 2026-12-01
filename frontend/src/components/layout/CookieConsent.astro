@@ -13,24 +13,20 @@ const enabled = isMeasurementId(GA_MEASUREMENT_ID)
 {enabled && (
   <section class="cc" data-cc hidden role="region" aria-labelledby="cc-title">
     <div class="cc-inner">
-      <h2 id="cc-title" class="cc-title">Cookies on MOSAIC</h2>
+      <h2 id="cc-title" class="cc-title">Cookies</h2>
       <p class="cc-text">
-        With your permission we use Google Analytics cookies to count visits and see which pages
-        are used, so we can improve the site. They are off unless you accept. You can change your
-        choice at any time from “Cookie settings” at the bottom of every page.
+        We use Google Analytics cookies to improve the site, only if you accept.
         <a href={`${base}/privacy#cookies`}>Privacy notice</a>
       </p>
 
       <div class="cc-settings" data-cc-settings hidden>
         <label class="cc-cat">
           <input type="checkbox" checked disabled />
-          <span><strong>Necessary</strong>: your theme, map panel and catalog search, and this
-            choice, kept in your browser only. Always on.</span>
+          <span><strong>Necessary</strong>: your settings, in your browser. Always on.</span>
         </label>
         <label class="cc-cat">
           <input type="checkbox" data-cc-analytics />
-          <span><strong>Analytics</strong>: Google Analytics cookies <code>_ga</code> and
-            <code>_ga_*</code>, kept up to 2 years. Off unless you turn it on.</span>
+          <span><strong>Analytics</strong>: Google Analytics, up to 2 years.</span>
         </label>
       </div>
 
@@ -38,7 +34,7 @@ const enabled = isMeasurementId(GA_MEASUREMENT_ID)
         <button type="button" class="btn btn-primary cc-btn" data-cc-reject>Reject all</button>
         <button type="button" class="btn btn-primary cc-btn" data-cc-accept>Accept all</button>
         <button type="button" class="btn btn-secondary cc-btn" data-cc-open-settings>Settings</button>
-        <button type="button" class="btn btn-secondary cc-btn" data-cc-save hidden>Save my choice</button>
+        <button type="button" class="btn btn-secondary cc-btn" data-cc-save hidden>Save</button>
       </div>
     </div>
   </section>
@@ -127,27 +123,26 @@ const enabled = isMeasurementId(GA_MEASUREMENT_ID)
 </script>
 
 <style>
+  /* Bottom-left, compact (Lizeth, 2026-12-01). */
   .cc {
-    position: fixed; inset: auto var(--space-4) var(--space-4) var(--space-4); z-index: 1000;
-    display: flex; justify-content: center;
+    position: fixed; left: var(--space-4); bottom: var(--space-4); z-index: 1000;
+    width: min(340px, calc(100vw - 2 * var(--space-4)));
   }
   .cc[hidden] { display: none; }
   .cc-inner {
-    max-width: 720px; width: 100%;
     background: var(--color-surface); color: var(--color-text);
     border: 1px solid var(--color-border); border-radius: var(--radius-card);
-    padding: var(--space-6);
+    padding: var(--space-4);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   }
-  .cc-title { font-size: var(--text-lg); margin: 0 0 var(--space-2); }
-  .cc-text { font-size: var(--text-sm); margin: 0 0 var(--space-4); }
-  .cc-settings { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); }
+  .cc-title { font-size: var(--text-base); margin: 0 0 var(--space-1); }
+  .cc-text { font-size: var(--text-sm); margin: 0 0 var(--space-3); }
+  .cc-settings { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); }
   .cc-settings[hidden] { display: none; }
-  .cc-cat { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-sm); }
+  .cc-cat { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-sm); }
   .cc-cat input { margin-top: 0.2rem; flex: none; }
-  .cc-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .cc-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  /* smaller than the site's 44px buttons, still above the 24px minimum target (WCAG 2.2) */
+  .cc-btn { min-height: 36px; padding: var(--space-1) var(--space-3); font-size: var(--text-sm); flex: 1 1 auto; }
   .cc-btn[hidden] { display: none; }
-  @media (max-width: 560px) {
-    .cc-btn { flex: 1 1 100%; }
-  }
 </style>
