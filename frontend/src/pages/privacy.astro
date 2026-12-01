@@ -3,8 +3,8 @@
    Protection (cgiar.org/legal, effective 22 May 2018) on Lizeth's decision; the CGIAR System
    Organization is the responsible entity and MOSAIC's address takes privacy requests. Where this
    notice is more protective than CGIAR's (consent before Google Analytics), it applies.
-   1.1 (2026-11-26) added Google Analytics; 1.0 the same day. DRAFT for legal review: each
-   <mark class="legal-todo"> is a fact still to be decided. Written from what the site really
+   1.1 (2026-11-26) added Google Analytics; 1.0 the same day. No open markers since 2026-12-01 (consent for named contacts,
+   DPF transfers); still to be reviewed by a lawyer before publishing. Written from what the site really
    does (checked 2026-11-26): no accounts, no forms of its own, Google Analytics only after consent
    (CookieConsent.astro), preference items in the visitor's own browser, third-party hosts GitHub
    (site and API) and Hugging Face (map explorer layers). Change this text only with a new version
@@ -108,11 +108,15 @@ const base = import.meta.env.BASE_URL
     A dataset's page may show the name, organization and work email of a contact person, so that
     users can cite the data and ask for access. These details come from the person or their
     institution when the dataset was registered, or from the dataset's own documentation.
-    Legal basis: <mark class="legal-todo">[LEGAL BASIS: consent of the contact person, or legitimate interest in attributing scientific data]</mark>.
   </p>
   <p>
-    If you are named in the catalog, you can ask us at any time to correct your details, replace
-    them with an institutional address, or remove them.
+    Legal basis: the consent of the person named. Whoever registers a dataset confirms that the
+    contact person agrees to be shown. We are asking the people already named in the catalog for
+    their agreement, and we remove the email of anyone who declines or does not answer.
+  </p>
+  <p>
+    If you are named in the catalog, you can withdraw your agreement at any time, or ask us to
+    correct your details or replace them with an institutional address.
   </p>
 
   <h2>5. Writing to us or contributing</h2>
@@ -133,8 +137,15 @@ const base = import.meta.env.BASE_URL
   <p>
     Only the services named above: GitHub and Hugging Face as hosts, Google for analytics if you accept it, and
     Microsoft 365, which holds CGIAR email.
-    We do not sell personal data or share it for advertising. These services are based in the
-    United States. <mark class="legal-todo">[SAFEGUARDS FOR INTERNATIONAL TRANSFERS]</mark>
+    We do not sell personal data or share it for advertising.
+  </p>
+  <p>
+    These services are based in the United States. GitHub, Google and Microsoft are certified
+    under the <a href="https://www.dataprivacyframework.gov/list">EU-U.S. Data Privacy
+    Framework</a> (checked on 1 December 2026), which the European Commission recognizes as giving
+    adequate protection. Hugging Face is not certified under that framework; its EU establishment
+    is Hugging Face SAS in France. It receives only your IP address and the details of the request,
+    and only when you open a map explorer.
   </p>
 
   <h2>7. Your rights</h2>
