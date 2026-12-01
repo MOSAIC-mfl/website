@@ -14,7 +14,7 @@
 export const GA_MEASUREMENT_ID = ''
 
 /** Bump with every privacy-notice version that changes cookies; visitors are asked again. */
-export const CONSENT_VERSION = '1.1'
+export const CONSENT_VERSION = '1.2'
 
 export const CONSENT_STORAGE_KEY = 'mosaic.consent'
 
