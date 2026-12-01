@@ -1,0 +1,101 @@
+---
+/* Terms of use, version 1.1 (2026-12-01): aligned with CGIAR's Terms of Use (cgiar.org/legal,
+   effective 22 May 2018) on Lizeth's decision; clauses are summarized and linked, not copied.
+   1.0 was 2026-11-26. No open markers since 2026-12-01 (metadata CC0 1.0). MOSAIC sells nothing,
+   so there is no refund policy. Change this text only with a new version number and date. */
+import LegalPage from '../components/layout/LegalPage.astro'
+
+const base = import.meta.env.BASE_URL
+---
+
+<LegalPage
+  title="Terms of use"
+  description="The conditions for using the MOSAIC website, its catalog and the content published on it."
+  version="1.1"
+  effective="2026-12-01"
+>
+  <h2>1. About these terms</h2>
+  <p>
+    MOSAIC is an open network for living landscapes: a coordination network and metadata system
+    that connects data and research about each landscape. It is an initiative of the CGIAR
+    Multifunctional Landscapes Science Program, under the CGIAR System Organization. These terms
+    apply CGIAR's <a href="https://www.cgiar.org/legal">Terms of Use</a> to MOSAIC and add what is
+    specific to it; CGIAR's terms also apply. By using this website you accept them. The website
+    is free and has no user accounts.
+  </p>
+
+  <h2>2. Website content</h2>
+  <ul>
+    <li>
+      Text and graphics made for this website are licensed under
+      <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>
+      (CC BY 4.0), unless stated otherwise.
+    </li>
+    <li>
+      Landscape photos come from Wikimedia Commons under their own licences. Each photo shows its
+      author and licence, and the photos were resized for the web.
+    </li>
+    <li>
+      The CGIAR and Multifunctional Landscapes names and logos are not covered by CC BY 4.0 and
+      may not be reused without permission.
+    </li>
+  </ul>
+
+  <h2>3. The catalog and the data it describes</h2>
+  <p>
+    The catalog holds descriptions (metadata) of datasets. MOSAIC does not hold the datasets
+    themselves: they stay with the institutions that produce them, under the licence and access
+    conditions shown on each dataset's page. Check those conditions before you use, share or
+    publish any data, and cite the source as its owner asks.
+  </p>
+  <p>
+    The descriptions are written by contributors and reviewed for structure, not for scientific
+    accuracy. Catalog metadata is dedicated to the public domain under
+    <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>, so other catalogs
+    can reuse it freely. This does not change the licence of the data each record describes.
+  </p>
+
+  <h2>4. Maps and landscape boundaries</h2>
+  <p>
+    The boundaries of the living landscapes are working delineations of the Science Program. The
+    names and boundaries shown on MOSAIC maps do not imply any opinion on the legal status of any
+    country, territory or area, or on the delimitation of its frontiers.
+  </p>
+
+  <h2>5. Contributing</h2>
+  <p>
+    When you register a dataset or suggest a correction, you confirm that you may share the
+    information you send, and you agree that the description is published in the catalog under
+    the metadata licence above. If your description names a contact person, that person must
+    agree to be named; see the <a href={`${base}/privacy`}>Privacy notice</a>.
+  </p>
+
+  <h2>6. No warranty</h2>
+  <p>
+    The website, the API and the catalog are provided “as is”. We make every effort to keep them
+    accurate and available, but give no warranty, express or implied, about their accuracy,
+    reliability or timeliness or the fitness of any content for a purpose. As set out in CGIAR's
+    Terms of Use, the CGIAR System Organization is not liable for any loss or damage arising from
+    access to, use of or reliance on the website or its content.
+  </p>
+
+  <h2>7. Links to other sites</h2>
+  <p>
+    MOSAIC links to data services, publications and websites run by others. We are not
+    responsible for their content, terms or privacy practices.
+  </p>
+
+  <h2>8. Governing law, privileges and immunities</h2>
+  <p>
+    These terms are governed by recognized principles of international law, and disputes are
+    settled as CGIAR's <a href="https://www.cgiar.org/legal">Terms of Use</a> provide. Nothing in
+    these terms waives any of the privileges and immunities of the CGIAR System Organization.
+  </p>
+
+  <h2>9. Changes and contact</h2>
+  <p>
+    Each version of these terms has a number and a date, and a substantial change is published
+    here before it takes effect. Questions:
+    <a href="mailto:l.llanos@cgiar.org">l.llanos@cgiar.org</a>.
+  </p>
+</LegalPage>
