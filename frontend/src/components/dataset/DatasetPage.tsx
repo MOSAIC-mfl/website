@@ -15,6 +15,7 @@ import { DatasetHeader } from './DatasetHeader'
 import { DatasetSide } from './DatasetSide'
 import { OverviewSection } from './OverviewSection'
 import { TechnicalSection } from './TechnicalSection'
+import { applyDatasetHead } from './seo'
 
 export const SECTIONS = [
   { id: 'overview', label: 'Overview' },
@@ -63,6 +64,10 @@ export function DatasetPage({ base }: { base: string }) {
     const related = detail ? await repo.related(detail, 4) : []
     return { detail, labels: overview.labels, related }
   }, [repo, id])
+
+  // once the record is loaded, <head> gets its description, canonical address and JSON-LD
+  const loaded = state.status === 'ok' ? state.data.detail : null
+  useEffect(() => (loaded ? applyDatasetHead(document, loaded, base) : undefined), [loaded, base])
 
   // every link on the page that points at a section (#access, …) switches to it
   const onClick = (e: React.MouseEvent) => {

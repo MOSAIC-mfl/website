@@ -20,7 +20,7 @@ interface Props {
 const {
   title,
   // Same framing as About › What MOSAIC is: an entry point, never a store.
-  description = 'MOSAIC is an open network for living landscapes: the entry point to the data and research produced around each one. With support from the CGIAR Multifunctional Landscapes Science Program.',
+  description = 'An open network for living landscapes: the entry point to the data and research on each one. Supported by the CGIAR Multifunctional Landscapes Science Program.',
   ogImage = '/website/og-image.png',
   noindex = false,
   canonical = true,
@@ -70,6 +70,7 @@ const base = import.meta.env.BASE_URL
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL(ogImage, Astro.site)} />
+    <slot name="head" />
   </head>
   <body>
     <Header />

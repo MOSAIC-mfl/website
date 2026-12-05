@@ -49,9 +49,30 @@ const audiences = [
   { who: AUDIENCE.dataStewards, what: 'making their work easier to find and reuse', go: 'Read the metadata guide', href: `${base}/about#metadata` },
   { who: AUDIENCE.funders, what: 'tracking evidence across initiatives', go: 'What MOSAIC is', href: `${base}/about#overview` },
 ] as const
+
+// For search engines: who MOSAIC is and its site (schema.org Organization + WebSite). Only facts the
+// site already states; the GitHub organization is the one profile MOSAIC has.
+const home = new URL(`${base}/`, Astro.site).href
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${home}#organization`,
+      name: 'MOSAIC',
+      alternateName: 'Multifunctional Open Spatial Analysis & Integration Collaborative',
+      url: home,
+      description: 'An open network for living landscapes: the entry point to the data and research on each one.',
+      funder: { '@type': 'Organization', name: 'CGIAR Multifunctional Landscapes Science Program' },
+      sameAs: ['https://github.com/MOSAIC-mfl'],
+    },
+    { '@type': 'WebSite', '@id': `${home}#website`, name: 'MOSAIC', url: home, inLanguage: 'en', publisher: { '@id': `${home}#organization` } },
+  ],
+})
 ---
 
 <BaseLayout title="Home">
+  <script slot="head" type="application/ld+json" is:inline set:html={structuredData} />
 
   <!-- ── Hero ──────────────────────────────────────────────────────── -->
   <section class="hero">
