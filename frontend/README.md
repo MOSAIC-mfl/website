@@ -42,8 +42,8 @@ and components do not know which one is in use:
 | `live` (a running API: local, a VM, a container — any URL) | `PUBLIC_MOSAIC_API_MODE=live`<br>`PUBLIC_MOSAIC_API_URL=http://127.0.0.1:8000` | in `mosaic-api`: `python -m mosaic_api serve` |
 | `static` (the JSON files mosaic-api exports, e.g. on GitHub Pages) | `PUBLIC_MOSAIC_API_MODE=static`<br>`PUBLIC_MOSAIC_API_URL=http://127.0.0.1:8001` | in `mosaic-api`: `python -m mosaic_api export`, then here `npm run api:static` |
 
-`live` is the default for development and the target once the API runs on a server; `static` stays
-for hosting without a server. Either way the data is read in the browser when a page opens, so a new
+`live` is the default and what the published site uses, with the MOSAIC API at
+https://mosaicapi.alliance.cgiar.org; `static` stays for local previews. Either way the data is read in the browser when a page opens, so a new
 or corrected record needs no website rebuild. To point the site at a deployed API, set
 `PUBLIC_MOSAIC_API_URL` to its address and add the website's origin to the API's CORS list.
 
@@ -88,8 +88,8 @@ More: [docs/architecture.md](docs/architecture.md) and the decisions in [docs/ad
 
 - **Map visualization:** two ways are kept while the team chooses - the profile embedded in the
   panel, and "Open full screen" (`/landscapes/<code>/map/`).
-- **API hosting:** the site reads the static API (mosaic-mfl.github.io/mosaic-api, `PUBLIC_MOSAIC_API_MODE=static`).
-  When mosaic-api runs on a server, set `PUBLIC_MOSAIC_API_MODE=live` and its URL in `deploy-pages.yml`.
+- **API hosting:** the site reads the MOSAIC API on the CIAT server (https://mosaicapi.alliance.cgiar.org,
+  `PUBLIC_MOSAIC_API_MODE=live` in `deploy-pages.yml`).
 - The map explorers read their data from where their author publishes it (GitHub Pages of
   anaguilarar/mosaic-lake-victoria and mosaic-ucayali, and the Hugging Face dataset). Moving that
   data under MOSAIC is a separate decision.

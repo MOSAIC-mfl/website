@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PUBLIC_MOSAIC_API_MODE: static
-  PUBLIC_MOSAIC_API_URL: https://mosaic-mfl.github.io/mosaic-api
+  PUBLIC_MOSAIC_API_MODE: live
+  PUBLIC_MOSAIC_API_URL: https://mosaicapi.alliance.cgiar.org
   MOSAIC_SITE_URL: https://mosaic-mfl.github.io
   MOSAIC_SITE_BASE: /website
 

@@ -48,7 +48,7 @@ npm test
 npm run build
 ```
 
-Without a `.env`, the site reads the published static API (https://mosaic-mfl.github.io/mosaic-api).
+Without a `.env`, the site reads the MOSAIC API at https://mosaicapi.alliance.cgiar.org.
 Details, the two API modes and the code layout: [frontend/README.md](frontend/README.md).
 
 ---
@@ -130,10 +130,9 @@ GitHub deletes the branch on merge.
 ## Deployment
 
 The site deploys automatically to GitHub Pages on every push to `main` via the `deploy-pages.yml`
-workflow and is served under `/website`. Today it reads the static API at
-`https://mosaic-mfl.github.io/mosaic-api` (`PUBLIC_MOSAIC_API_MODE=static`); once mosaic-api runs on
-a server, set `PUBLIC_MOSAIC_API_MODE=live` and `PUBLIC_MOSAIC_API_URL` in the workflow - no code
-change.
+workflow and is served under `/website`. It reads the MOSAIC API on the CIAT server,
+`https://mosaicapi.alliance.cgiar.org` (`PUBLIC_MOSAIC_API_MODE=live` and `PUBLIC_MOSAIC_API_URL` in
+the workflow). Pointing it at another API is a change of those two settings, with no code change.
 
 **One-time setup (repository admin):** In Settings > Pages, set Source to **GitHub Actions**.
 
