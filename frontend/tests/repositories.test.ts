@@ -69,7 +69,7 @@ describe('StaticCatalogRepository', () => {
 
 describe('config', () => {
   it('defaults to the static API and validates the mode', () => {
-    expect(readConfig({})).toEqual({ apiMode: 'static', apiUrl: 'https://mosaic-mfl.github.io/mosaic-api', profileData: null })
+    expect(readConfig({})).toEqual({ apiMode: 'live', apiUrl: 'https://mosaicapi.alliance.cgiar.org', profileData: null })
     expect(readConfig({ PUBLIC_MOSAIC_API_MODE: 'LIVE', PUBLIC_MOSAIC_API_URL: 'http://127.0.0.1:8000/' })).toEqual({
       apiMode: 'live', apiUrl: 'http://127.0.0.1:8000', profileData: null,
     })
